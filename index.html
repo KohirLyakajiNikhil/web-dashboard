@@ -1,652 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nexa — Build Faster, Ship Smarter</title>
-<style>
-  :root{
-    --indigo:#0d9488; --violet:#059669; --ink:#0f172a; --slate:#475569; --muted:#64748b;
-    --line:#e2e8f0; --bg:#ffffff; --soft:#f8fafc; --radius:18px;
-    --shadow:0 10px 30px -12px rgba(15,23,42,.18);
-    --shadow-lg:0 24px 60px -20px rgba(13,148,136,.35);
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
-  h1,h2,h3{line-height:1.15;margin:0 0 .5em;letter-spacing:-.02em}
-  h1{font-size:clamp(2rem,5vw,3.4rem)}
-  h2{font-size:clamp(1.6rem,3.4vw,2.4rem)}
-  p{margin:0 0 1em}
-  a{color:inherit;text-decoration:none}
-  .wrap{width:min(1140px,92vw);margin-inline:auto}
-  .section{padding:clamp(3rem,7vw,5.5rem) 0}
-  .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--indigo);margin-bottom:.6rem}
-  .lead{color:var(--muted);font-size:1.05rem;max-width:62ch}
-  .center{text-align:center;margin-inline:auto}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;
-    border:0;border-radius:999px;padding:.85rem 1.5rem;font-weight:600;font-size:1rem;
-    transition:transform .15s ease,box-shadow .2s ease,background .2s ease;font-family:inherit}
-  .btn:active{transform:translateY(1px)}
-  .btn-primary{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;
-    box-shadow:0 12px 26px -10px rgba(13,148,136,.7)}
-  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 34px -12px rgba(13,148,136,.8)}
-  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  .btn-ghost:hover{border-color:#99f6e4;background:#f0fdfa}
-  .btn-light{background:#fff;color:var(--indigo)}
-  .btn-light:hover{transform:translateY(-2px)}
-  .btn-sm{padding:.6rem 1.1rem;font-size:.9rem}
-
-  /* Navbar */
-  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    background:rgba(255,255,255,.75);border-bottom:1px solid rgba(226,232,240,.8)}
-  .nav{display:flex;align-items:center;gap:1.5rem;padding:.9rem 0}
-  .logo{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
-  .logo-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;
-    background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 8px 18px -8px rgba(13,148,136,.9)}
-  .logo-mark svg{width:20px;height:20px}
-  .nav-links{display:flex;gap:1.6rem;margin-left:auto;align-items:center}
-  .nav-links a{font-size:.95rem;color:var(--slate);font-weight:500;transition:color .2s}
-  .nav-links a:hover{color:var(--indigo)}
-  .nav-cta{display:flex;gap:.75rem;align-items:center}
-  .hamburger{display:none;background:none;border:0;padding:.5rem;cursor:pointer}
-  .hamburger span{display:block;width:24px;height:2px;background:var(--ink);margin:5px 0;transition:.25s;border-radius:2px}
-  @media(max-width:860px){
-    .nav-links{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;
-      gap:0;background:#fff;border-bottom:1px solid var(--line);padding:.5rem 4vw 1rem;
-      box-shadow:var(--shadow);display:none}
-    .nav-links.open{display:flex}
-    .nav-links a{padding:.8rem 0;border-bottom:1px solid var(--soft)}
-    .nav-links a:last-child{border-bottom:0}
-    .nav-cta{margin-left:auto}
-    .nav-cta .btn-ghost{display:none}
-    .hamburger{display:block}
-  }
-
-  /* Hero */
-  .hero{position:relative;overflow:hidden;padding:clamp(2.5rem,6vw,4.5rem) 0 clamp(3rem,6vw,5rem);
-    background:
-      radial-gradient(900px 500px at 85% -10%, rgba(5,150,105,.14), transparent 60%),
-      radial-gradient(700px 450px at 0% 10%, rgba(13,148,136,.12), transparent 60%)}
-  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center}
-  @media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
-  .pill{display:inline-flex;align-items:center;gap:.5rem;background:#fff;border:1px solid var(--line);
-    border-radius:999px;padding:.4rem .9rem;font-size:.85rem;color:var(--slate);box-shadow:var(--shadow);margin-bottom:1.2rem}
-  .pill .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
-  .hero h1{background:linear-gradient(135deg,#134e4a,#0d9488 45%,#059669);-webkit-background-clip:text;
-    background-clip:text;color:transparent}
-  .hero .lead{font-size:1.15rem;margin-bottom:1.8rem}
-  .hero-actions{display:flex;gap:.9rem;flex-wrap:wrap;margin-bottom:1.6rem}
-  .hero-note{font-size:.85rem;color:var(--muted);display:flex;gap:1.2rem;flex-wrap:wrap}
-  .hero-note span{display:flex;align-items:center;gap:.4rem}
-  .check{color:var(--indigo);font-weight:700}
-
-  /* Dashboard mockup */
-  .mockup{position:relative;border-radius:20px;background:#fff;box-shadow:var(--shadow-lg);
-    border:1px solid var(--line);overflow:hidden}
-  .mockup::before{content:"";position:absolute;inset:-2px;border-radius:22px;
-    background:linear-gradient(135deg,var(--indigo),var(--violet));opacity:.12;z-index:-1}
-  .mock-bar{display:flex;align-items:center;gap:.4rem;padding:.7rem 1rem;border-bottom:1px solid var(--line);
-    background:var(--soft)}
-  .mock-bar i{width:10px;height:10px;border-radius:50%;background:#cbd5e1;display:block}
-  .mock-bar i:nth-child(1){background:#f87171}.mock-bar i:nth-child(2){background:#fbbf24}.mock-bar i:nth-child(3){background:#34d399}
-  .mock-body{padding:1.1rem}
-  .mock-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem}
-  .mock-title{font-weight:700;font-size:1rem}
-  .mock-sub{font-size:.78rem;color:var(--muted)}
-  .mock-badge{font-size:.7rem;font-weight:700;color:#15803d;background:#dcfce7;padding:.25rem .6rem;border-radius:999px}
-  .mock-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem}
-  .mock-stat{background:var(--soft);border-radius:12px;padding:.7rem .8rem}
-  .mock-stat .k{font-size:.7rem;color:var(--muted);display:block}
-  .mock-stat .v{font-weight:700;font-size:1.05rem}
-  .mock-chart{height:90px;display:flex;align-items:flex-end;gap:6px;border-radius:12px;
-    background:linear-gradient(180deg,#ccfbf1,#f8fafc);padding:.6rem}
-  .mock-chart span{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--indigo),var(--violet));opacity:.85}
-  .mock-tasks{margin-top:1rem;display:grid;gap:.5rem}
-  .mock-task{display:flex;align-items:center;gap:.6rem;font-size:.82rem;background:#fff;border:1px solid var(--line);
-    border-radius:10px;padding:.55rem .7rem}
-  .mock-task .cb{width:14px;height:14px;border-radius:4px;border:2px solid var(--indigo);flex:none}
-  .mock-task.done .cb{background:var(--indigo);position:relative}
-  .mock-task.done .cb::after{content:"✓";color:#fff;font-size:10px;position:absolute;left:-1px;top:-2px}
-  .mock-task.done span{text-decoration:line-through;color:var(--muted)}
-
-  /* Stats */
-  .stats{background:var(--soft);border-block:1px solid var(--line)}
-  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;text-align:center;padding:2rem 0}
-  .stat .num{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:800;letter-spacing:-.03em;
-    background:linear-gradient(135deg,var(--indigo),var(--violet));-webkit-background-clip:text;
-    background-clip:text;color:transparent}
-  .stat .lbl{font-size:.9rem;color:var(--muted)}
-  @media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,1fr);gap:1.5rem}}
-
-  /* Features */
-  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
-  @media(max-width:900px){.grid-3{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:600px){.grid-3{grid-template-columns:1fr}}
-  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem;
-    box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease}
-  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
-  .icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:1rem;
-    background:linear-gradient(135deg,#ccfbf1,#ecfdf5);color:var(--indigo)}
-  .icon svg{width:24px;height:24px}
-  .card h3{font-size:1.1rem;margin-bottom:.4rem}
-  .card p{color:var(--muted);font-size:.95rem;margin:0}
-
-  /* Steps */
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;counter-reset:step}
-  @media(max-width:800px){.steps{grid-template-columns:1fr}}
-  .step{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
-    padding:1.8rem 1.6rem;box-shadow:var(--shadow)}
-  .step .num{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;
-    background:linear-gradient(135deg,var(--indigo),var(--violet));margin-bottom:1rem}
-  .step h3{font-size:1.1rem;margin-bottom:.4rem}
-  .step p{color:var(--muted);font-size:.95rem;margin:0}
-
-  /* Pricing */
-  .toggle{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;
-    padding:.3rem;margin:1rem 0 2rem;gap:.25rem}
-  .toggle button{border:0;background:none;padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;
-    font-weight:600;font-size:.9rem;color:var(--muted);font-family:inherit;transition:.2s}
-  .toggle button.active{background:#fff;color:var(--indigo);box-shadow:var(--shadow)}
-  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;align-items:start}
-  @media(max-width:900px){.price-grid{grid-template-columns:1fr}}
-  .plan{background:#fff;border:1px solid var(--line);border-radius:22px;padding:1.8rem;box-shadow:var(--shadow);
-    position:relative;transition:transform .2s ease}
-  .plan:hover{transform:translateY(-4px)}
-  .plan.popular{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,
-    linear-gradient(135deg,var(--indigo),var(--violet)) border-box;box-shadow:var(--shadow-lg)}
-  .plan .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--indigo),var(--violet));
-    color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-    padding:.3rem .9rem;border-radius:999px;white-space:nowrap}
-  .plan h3{font-size:1.15rem;margin-bottom:.2rem}
-  .plan .desc{color:var(--muted);font-size:.9rem;min-height:2.6em}
-  .price{font-size:2.2rem;font-weight:800;letter-spacing:-.03em;margin:.8rem 0 .1rem}
-  .price small{font-size:.9rem;font-weight:500;color:var(--muted)}
-  .plan ul{list-style:none;padding:0;margin:1.2rem 0 1.5rem;display:grid;gap:.6rem;font-size:.92rem}
-  .plan li{display:flex;gap:.55rem;align-items:flex-start;color:var(--slate)}
-  .plan li svg{width:16px;height:16px;flex:none;margin-top:.25rem;color:var(--indigo)}
-  .plan .btn{width:100%}
-
-  /* Testimonials */
-  .testi{background:var(--soft);border-block:1px solid var(--line)}
-  .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
-  @media(max-width:900px){.testi-grid{grid-template-columns:1fr}}
-  .quote{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem;box-shadow:var(--shadow)}
-  .quote .stars{color:#f59e0b;font-size:.9rem;letter-spacing:2px;margin-bottom:.8rem}
-  .quote p{font-size:.95rem;margin:0 0 1.2rem;color:var(--slate)}
-  .person{display:flex;align-items:center;gap:.75rem}
-  .avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;
-    background:linear-gradient(135deg,var(--indigo),var(--violet));font-size:.9rem;flex:none}
-  .person .name{font-weight:600;font-size:.92rem}
-  .person .role{font-size:.8rem;color:var(--muted)}
-
-  /* FAQ */
-  .faq{max-width:760px;margin-inline:auto}
-  .faq-item{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:.8rem;
-    box-shadow:var(--shadow);overflow:hidden}
-  .faq-q{width:100%;text-align:left;background:none;border:0;padding:1.1rem 1.4rem;cursor:pointer;
-    font-size:1rem;font-weight:600;font-family:inherit;color:var(--ink);display:flex;justify-content:space-between;
-    align-items:center;gap:1rem}
-  .faq-q .plus{flex:none;font-size:1.3rem;line-height:1;color:var(--indigo);transition:transform .25s ease}
-  .faq-item.open .plus{transform:rotate(45deg)}
-  .faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease}
-  .faq-a p{padding:0 1.4rem 1.2rem;margin:0;color:var(--muted);font-size:.95rem}
-
-  /* CTA banner */
-  .cta-band{border-radius:26px;padding:clamp(2rem,5vw,3.5rem);text-align:center;color:#fff;
-    background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:var(--shadow-lg);
-    position:relative;overflow:hidden}
-  .cta-band::before{content:"";position:absolute;width:400px;height:400px;border-radius:50%;
-    background:rgba(255,255,255,.12);top:-200px;right:-100px}
-  .cta-band h2{color:#fff;margin-bottom:.5rem}
-  .cta-band p{color:rgba(255,255,255,.9);max-width:52ch;margin:0 auto 1.6rem}
-  .cta-band .btn-light{box-shadow:0 14px 30px -12px rgba(0,0,0,.4)}
-
-  /* Footer */
-  footer{background:#0f172a;color:#cbd5e1;padding:3.5rem 0 2rem;margin-top:clamp(3rem,7vw,5rem)}
-  footer h4{color:#fff;font-size:.95rem;margin:0 0 1rem}
-  .foot-grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:2rem}
-  @media(max-width:800px){.foot-grid{grid-template-columns:1fr 1fr}}
-  @media(max-width:500px){.foot-grid{grid-template-columns:1fr}}
-  footer a{color:#cbd5e1;font-size:.9rem;display:block;margin-bottom:.6rem;transition:color .2s}
-  footer a:hover{color:#fff}
-  .foot-brand p{font-size:.9rem;color:#94a3b8;max-width:32ch}
-  .foot-bottom{border-top:1px solid rgba(255,255,255,.1);margin-top:2.5rem;padding-top:1.5rem;
-    display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.85rem;color:#94a3b8}
-  .socials{display:flex;gap:.6rem;margin-top:1rem}
-  .socials a{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
-    background:rgba(255,255,255,.08);color:#e2e8f0;transition:.2s}
-  .socials a:hover{background:linear-gradient(135deg,var(--indigo),var(--violet));transform:translateY(-2px)}
-  .socials svg{width:18px;height:18px}
-
-  /* Reveal */
-  .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
-  .reveal.in{opacity:1;transform:none}
-  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero PC</title>
+  <style>
+    :root{--bg:#0a0a0f;--fg:#e8e8ec;--muted:#6b6b80;--accent:#00d4aa;--card:#16161f;--border:#2a2a3a}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:clamp(1rem,2vw,1.25rem)}
+    body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;background:var(--bg);color:var(--fg);line-height:1.6}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    nav{display:flex;align-items:center;gap:1rem;padding:1rem 0}
+    ul{display:flex;gap:2rem;list-style:none}
+    .hero{min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center}
+    .hero h1{font-size:clamp(2rem,6vw,4rem);margin-bottom:1rem}
+    .hero p{font-size:clamp(1rem,2.5vw,1.25rem);max-width:600px;margin:0 auto 2rem}
+    .cta .btn{display:inline-block;padding:.8rem 1.6rem;background:var(--accent);color:var(--bg);font-weight:600;border-radius:4px;transition:background .2s}
+    .cta .btn:hover{background:#00f0c2}
+    .container{max-width:720px;padding:0 1rem;margin:0 auto}
+    .features{padding:4rem 0;background:var(--card)}
+    .features h2{text-align:center;margin-bottom:2rem;color:var(--fg)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin:0 auto}
+    .card{background:var(--border);padding:1.5rem;border-radius:8px;text-align:center}
+    .download{padding:4rem 0;background:var(--bg)}
+    .download h2{text-align:center;margin-bottom:1rem}
+    .buttons{display:flex;justify-content:center;gap:.8rem;margin-top:1.5rem}
+    .btn{padding:.6rem 1.2rem;background:transparent;border:1px solid var(--border);color:var(--fg);border-radius:4px;cursor:pointer;font-size:.9rem;transition:border-color .2s,background .2s}
+    .btn:hover{border-color:var(--accent);background:rgba(0,212,170,.1)}
+    footer{padding:2rem 0;color:var(--muted);text-align:center;font-size:.85rem}
+    @media(max-width:480px){nav ul{display:none}}
+  </style>
 </head>
 <body>
-
-<header>
-  <div class="wrap nav">
-    <a href="#" class="logo" aria-label="Nexa home">
-      <span class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
-        </svg>
-      </span>
-      Nexa
-    </a>
-    <nav class="nav-links" id="navLinks" aria-label="Main">
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
+  <header>
+    <nav>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
     </nav>
-    <div class="nav-cta">
-      <a href="#pricing" class="btn btn-ghost btn-sm">Sign in</a>
-      <a href="#cta" class="btn btn-primary btn-sm">Get started</a>
-      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</header>
+  </header>
 
-<main>
-  <!-- Hero -->
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="reveal">
-        <span class="pill"><span class="dot"></span> New: AI Agent workflows are live</span>
-        <h1>Build Faster, Ship Smarter</h1>
-        <p class="lead">Nexa brings your team, your tools and your AI into one calm workspace. Automate the busywork, see what matters in real time, and ship products your customers love — without the chaos.</p>
-        <div class="hero-actions">
-          <a href="#cta" class="btn btn-primary">Start free trial</a>
-          <a href="#how" class="btn btn-ghost">See how it works</a>
-        </div>
-        <div class="hero-note">
-          <span><span class="check">✓</span> No credit card required</span>
-          <span><span class="check">✓</span> 14-day Pro trial</span>
-          <span><span class="check">✓</span> Cancel anytime</span>
-        </div>
-      </div>
-      <div class="reveal" style="transition-delay:.12s">
-        <div class="mockup" role="img" aria-label="Nexa dashboard preview">
-          <div class="mock-bar"><i></i><i></i><i></i></div>
-          <div class="mock-body">
-            <div class="mock-top">
-              <div>
-                <div class="mock-title">Product Overview</div>
-                <div class="mock-sub">Last 30 days · Team "Acme"</div>
-              </div>
-              <span class="mock-badge">● Live</span>
-            </div>
-            <div class="mock-stats">
-              <div class="mock-stat"><span class="k">Deploys</span><span class="v">2,481</span></div>
-              <div class="mock-stat"><span class="k">Uptime</span><span class="v">99.99%</span></div>
-              <div class="mock-stat"><span class="k">Saves</span><span class="v">312</span></div>
-            </div>
-            <div class="mock-chart" aria-hidden="true">
-              <span style="height:40%"></span><span style="height:60%"></span><span style="height:45%"></span>
-              <span style="height:75%"></span><span style="height:55%"></span><span style="height:85%"></span>
-              <span style="height:65%"></span><span style="height:95%"></span><span style="height:70%"></span>
-              <span style="height:100%"></span>
-            </div>
-            <div class="mock-tasks">
-              <div class="mock-task done"><span class="cb"></span><span>Auto-generate release notes</span></div>
-              <div class="mock-task"><span class="cb"></span><span>Review PR #2481</span></div>
-              <div class="mock-task"><span class="cb"></span><span>Sync with Linear</span></div>
-            </div>
-          </div>
-        </div>
+    <div class="container">
+      <h1>Zero PC</h1>
+      <p>Instant access to your desktop. No installers. No configuration. No compromise on privacy.</p>
+      <div class="cta"><a href="#download" class="btn">Get Zero PC</a></div>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <div class="container">
+      <h2>Why Zero PC?</h2>
+      <div class="grid">
+        <div class="card"><strong>Instant Launch</strong><br>Open directly. No installers, no wait.</div>
+        <div class="card"><strong>Privacy First</strong><br>End-to-end encryption. Your data stays yours.</div>
+        <div class="card"><strong>Cross-Platform</strong><br>Works on macOS, Windows, Linux. Seamless sync included.</div>
       </div>
     </div>
   </section>
 
-  <!-- Stats -->
-  <section class="stats">
-    <div class="wrap">
-      <div class="stats-grid">
-        <div class="stat reveal"><div class="num">10k+</div><div class="lbl">Teams onboard</div></div>
-        <div class="stat reveal" style="transition-delay:.08s"><div class="num">99.99%</div><div class="lbl">Uptime SLA</div></div>
-        <div class="stat reveal" style="transition-delay:.16s"><div class="num">4.9/5</div><div class="lbl">Average rating</div></div>
-        <div class="stat reveal" style="transition-delay:.24s"><div class="num">2M+</div><div class="lbl">Deployments</div></div>
+  <section id="download" class="download">
+    <div class="container">
+      <h2>Get Started</h2>
+      <p>Download Zero PC for your operating system and experience the difference.</p>
+      <div class="buttons">
+        <button class="btn">macOS</button>
+        <button class="btn">Windows</button>
+        <button class="btn">Linux</button>
       </div>
     </div>
   </section>
 
-  <!-- Features -->
-  <section class="section" id="features">
-    <div class="wrap">
-      <div class="center reveal">
-        <div class="eyebrow">Features</div>
-        <h2>Everything your team needs to move</h2>
-        <p class="lead center">One platform, fewer tabs. Nexa connects the tools you already use and adds the intelligence to keep them in sync.</p>
-      </div>
-      <div class="grid-3" style="margin-top:2.5rem">
-        <div class="card reveal">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
-          <h3>Smart Automation</h3>
-          <p>Trigger actions across your stack with visual rules. Let Nexa handle repetitive tasks so your team focuses on the work that matters.</p>
-        </div>
-        <div class="card reveal" style="transition-delay:.06s">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></div>
-          <h3>Real-time Analytics</h3>
-          <p>Track deploys, usage and outcomes in live dashboards. Spot trends instantly and make decisions with data, not gut feeling.</p>
-        </div>
-        <div class="card reveal" style="transition-delay:.12s">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 14a5 5 0 0 1 3 4"/></svg></div>
-          <h3>Team Collaboration</h3>
-          <p>Comments, assignments and shared workspaces keep everyone aligned. Context stays attached to the work, not in scattered chats.</p>
-        </div>
-        <div class="card reveal" style="transition-delay:.18s">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>
-          <h3>Enterprise Security</h3>
-          <p>SOC 2 Type II, SSO, granular roles and encryption at rest. Your data stays yours with audit logs and compliance controls.</p>
-        </div>
-        <div class="card reveal" style="transition-delay:.24s">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h6"/><path d="M14 3h6a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-6"/><path d="M14 12h6"/></svg></div>
-          <h3>100+ Integrations</h3>
-          <p>Connect GitHub, Slack, Figma, Linear and more in minutes. Pre-built connectors keep your tools working together seamlessly.</p>
-        </div>
-        <div class="card reveal" style="transition-delay:.3s">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4c2.5 0 4 1.8 4 4 0 2-1 3-2 4v2H10v-2c-1-1-2-2-2-4 0-2.2 1.5-4 4-4a4 4 0 0 1 0-8Z"/><path d="M9 18h6"/></svg></div>
-          <h3>AI Assistant</h3>
-          <p>Ask questions, draft copy and generate workflows in natural language. Nexa's assistant learns your team's context over time.</p>
-        </div>
-      </div>
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 Zero PC. All rights reserved. <a href="#">Privacy Policy</a> | <a href="#">Terms of Use</a></p>
     </div>
-  </section>
+  </footer>
 
-  <!-- How it works -->
-  <section class="section" id="how" style="background:var(--soft);border-block:1px solid var(--line)">
-    <div class="wrap">
-      <div class="center reveal">
-        <div class="eyebrow">How it works</div>
-        <h2>From setup to scale in three steps</h2>
-        <p class="lead center">Most teams are up and running in under an hour. No consultants, no migration headaches.</p>
-      </div>
-      <div class="steps" style="margin-top:2.5rem">
-        <div class="step reveal">
-          <div class="num">1</div>
-          <h3>Connect your stack</h3>
-          <p>Link the tools you already use — GitHub, Slack, Figma, your database and more. Nexa syncs everything automatically.</p>
-        </div>
-        <div class="step reveal" style="transition-delay:.1s">
-          <div class="num">2</div>
-          <h3>Automate your workflow</h3>
-          <p>Build rules in a few clicks or describe them in plain English. Nexa handles the handoffs and repetitive steps for you.</p>
-        </div>
-        <div class="step reveal" style="transition-delay:.2s">
-          <div class="num">3</div>
-          <h3>Ship &amp; scale</h3>
-          <p>Watch results in real time, iterate quickly, and grow to thousands of users without re-architecting your process.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pricing -->
-  <section class="section" id="pricing">
-    <div class="wrap">
-      <div class="center reveal">
-        <div class="eyebrow">Pricing</div>
-        <h2>Simple plans that scale with you</h2>
-        <p class="lead center">Start free, upgrade when you're ready. Every plan includes core automation and integrations.</p>
-        <div class="toggle" role="group" aria-labelgroup" aria-label="Billing period">
-        <button type="button" class="active" data-period="monthly">Monthly</button>
-        <button type="button" data-period="yearly">Yearly <span style="color:#22c55e;font-weight:700">−20%</span></button>
-      </div>
-    </div>
-
-    <div class="price-grid" style="margin-top:1rem">
-      <div class="plan reveal">
-        <h3>Starter</h3>
-        <div class="desc">For small teams getting started.</div>
-        <div class="price">$<span data-monthly="19" data-yearly="15">19</span><small>/mo</small></div>
-        <ul class="feat">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Up to 5 team members</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>100 automation runs/mo</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>10 integrations</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Community support</li>
-        </ul>
-        <a href="#cta" class="btn btn-ghost">Start free trial</a>
-      </div>
-
-      <div class="plan popular reveal" style="transition-delay:.08s">
-        <span class="tag">Most Popular</span>
-        <h3>Pro</h3>
-        <div class="desc">For growing teams shipping daily.</div>
-        <div class="price">$<span data-monthly="49" data-yearly="39">49</span><small>/mo</small></div>
-        <ul class="feat">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Unlimited team members</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Unlimited automation runs</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>100+ integrations</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>AI Assistant + analytics</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Priority support</li>
-        </ul>
-        <a href="#cta" class="btn btn-primary">Start free trial</a>
-      </div>
-
-      <div class="plan reveal" style="transition-delay:.16s">
-        <h3>Enterprise</h3>
-        <div class="desc">For large organizations with needs.</div>
-        <div class="price">Custom</div>
-        <ul class="feat">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Everything in Pro</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>SSO / SAML &amp; SCIM</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Custom SLAs &amp; audit logs</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>Dedicated success manager</li>
-        </ul>
-        <a href="#cta" class="btn btn-ghost">Contact sales</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Testimonials -->
-  <section class="section testi">
-    <div class="wrap">
-      <div class="center reveal">
-        <div class="eyebrow">Testimonials</div>
-        <h2>Loved by teams worldwide</h2>
-        <p class="lead center">Here's what people say after switching to Nexa.</p>
-      </div>
-      <div class="testi-grid" style="margin-top:2.5rem">
-        <div class="quote reveal">
-          <div class="stars">★★★★★</div>
-          <p>"Nexa replaced three separate tools for us. Our release process went from a day of manual work to a few minutes. The automation alone paid for the first month."</p>
-          <div class="person">
-            <span class="avatar" aria-hidden="true">SM</span>
-            <div><div class="name">Sofia Martinez</div><div class="role">Head of Engineering, Lumen</div></div>
-          </div>
-        </div>
-        <div class="quote reveal" style="transition-delay:.08s">
-          <div class="stars">★★★★★</div>
-          <p>"The real-time analytics are a game changer. We spotted a drop in deploy success rate in minutes and fixed it before it affected customers. Truly shipped smarter."</p>
-          <div class="person">
-            <span class="avatar" aria-hidden="true">JK</span>
-            <div><div class="name">Jae-kim Park</div><div class="role">CTO, Orbit Labs</div></div>
-          </div>
-        </div>
-        <div class="quote reveal" style="transition-delay:.16s">
-          <div class="stars">★★★★★</div>
-          <p>"I set up our entire workflow in an afternoon. The AI assistant writes our standup summaries and release notes — it feels like having an extra team member."</p>
-          <div class="person">
-            <span class="avatar" aria-hidden="true">AL</span>
-            <div><div class="name">Amara Lee</div><div class="role">Product Lead, Northwind</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section" id="faq">
-    <div class="wrap">
-      <div class="center reveal">
-        <div class="eyebrow">FAQ</div>
-        <h2>Frequently asked questions</h2>
-        <p class="lead center">Everything you need to know before getting started.</p>
-      </div>
-      <div class="faq" style="margin-top:2.5rem">
-        <div class="faq-item reveal">
-          <button class="faq-q" aria-expanded="false">How does the free trial work? <span class="plus" aria-hidden="true">+</span></button>
-          <div class="faq-a"><p>Start your 14-day Pro trial with no credit card required. Explore every Pro feature, and upgrade only if you love it. If you don't, nothing happens — your account simply ends.</p></div>
-        </div>
-        <div class="faq-item reveal">
-          <button class="faq-q" aria-expanded="false">Can I connect my existing tools? <span class="plus" aria-hidden="true">+</span></button>
-          <div class="faq-a"><p>Yes. Nexa integrates with 100+ popular tools including GitHub, GitLab, Slack, Figma, Linear, Jira and major databases. Most connections take under five minutes using our guided setup.</p></div>
-        </div>
-        <div class="faq-item reveal">
-          <button class="faq-q" aria-expanded="false">What kind of support do you offer? <span class="plus" aria-hidden="true">+</span></button>
-          <div class="faq-a"><p>Starter includes community support. Pro gets priority email support with a typical response under two hours. Enterprise customers receive a dedicated success manager and 24/7 channel for critical issues.</p></div>
-        </div>
-        <div class="faq-item reveal">
-          <button class="faq-q" aria-expanded="false">Is my data secure? <span class="plus" aria-hidden="true">+</span></button>
-          <div class="faq-a"><p>Nexa is SOC 2 Type II compliant with encryption in transit and at rest, granular role-based access, SSO/SAML and full audit logs on Enterprise. Your data is never used to train third-party models without consent.</p></div>
-        </div>
-        <div class="faq-item reveal">
-          <button class="faq-q" aria-expanded="false">Can I change or cancel my plan later? <span class="plus" aria-hidden="true">+</span></button>
-          <div class="faq-a"><p>Absolutely. You can upgrade, downgrade or cancel at any time from your billing settings. Upgrades take effect immediately, and yearly plans prorate the difference when you change tiers.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Final CTA -->
-  <section class="section" id="cta" style="padding-top:0">
-    <div class="wrap">
-      <div class="cta-band reveal">
-        <h2>Ready to build faster?</h2>
-        <p>Join 10,000+ teams shipping smarter with Nexa. Start your free trial today — no credit card required.</p>
-        <a href="#" class="btn btn-light">Start free trial</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a href="#" class="logo" style="color:#fff">
-          <span class="logo-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
-            </svg>
-          </span>
-          Nexa
-        </a>
-        <p>The SaaS platform that helps teams build faster, ship smarter and scale with confidence.</p>
-        <div class="socials">
-          <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3h3l-7 8 7.5 10h-5.5l-4.3-6-4.9 6H2l7.6-8.6L1.5 3h5.7l3.9 5.5L17 3Zm-1 16h1.7L7 4.8H5.2L16 19Z"/></svg></a>
-          <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.47-1.1-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.88 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.35 4.7-4.58 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
-          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95C20.4 8.75 22 10.9 22 14.5V21h-4v-6.1c0-1.46-.03-3.34-2.04-3.34-2.04 0-2.35 1.59-2.35 3.24V21H9V9Z"/></svg></a>
-        </div>
-      </div>
-      <div>
-        <h4>Product</h4>
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#how">How it works</a>
-        <a href="#faq">FAQ</a>
-      </div>
-      <div>
-        <h4>Company</h4>
-        <a href="#">About</a>
-        <a href="#">Careers</a>
-        <a href="#">Blog</a>
-        <a href="#">Contact</a>
-      </div>
-      <div>
-        <h4>Legal</h4>
-        <a href="#">Privacy</a>
-        <a href="#">Terms</a>
-        <a href="#">Security</a>
-        <a href="#">Status</a>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <span>© 2026 Nexa Labs. Built with Zero-PC.</span>
-      <span>Made with care for teams everywhere.</span>
-    </div>
-  </div>
-</footer>
-
-<script>
-  // Mobile menu
-  const hamburger = document.getElementById('hamburger');
-  const navLinks = document.getElementById('navLinks');
-  hamburger.addEventListener('click', () => {
-    const open = navLinks.classList.toggle('open');
-    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  navLinks.addEventListener('click', e => {
-    if (e.target.tagName === 'A') {
-      navLinks.classList.remove('open');
-      hamburger.setAttribute('aria-expanded', 'false');
-    }
-  });
-
-  // Pricing toggle
-  const toggleBtns = document.querySelectorAll('.toggle button');
-  const priceSpans = document.querySelectorAll('[data-monthly]');
-  toggleBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      toggleBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const period = btn.dataset.period;
-      priceSpans.forEach(span => {
-        span.textContent = period === 'yearly' ? span.dataset.yearly : span.dataset.monthly;
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const links = document.querySelectorAll('nav a');
+      links.forEach(l => {
+        l.addEventListener('focus', () => l.style.outline = '2px solid var(--accent)');
+        l.addEventListener('blur', () => l.style.outline = 'none');
       });
     });
-  });
-
-  // FAQ accordion
-  document.querySelectorAll('.faq-q').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = btn.closest('.faq-item');
-      const answer = item.querySelector('.faq-a');
-      const isOpen = item.classList.contains('open');
-      // close all
-      document.querySelectorAll('.faq-item.open').forEach(other => {
-        other.classList.remove('open');
-        other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
-        other.querySelector('.faq-a').style.maxHeight = null;
-      });
-      if (!isOpen) {
-        item.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
-        answer.style.maxHeight = answer.scrollHeight + 'px';
-      }
-    });
-  });
-
-  // Scroll reveal
-  const revealEls = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    revealEls.forEach(el => io.observe(el));
-  } else {
-    revealEls.forEach(el => el.classList.add('in'));
-  }
-  // Fallback: reveal anything already in view on load
-  window.addEventListener('load', () => {
-    revealEls.forEach(el => {
-      const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.9) el.classList.add('in');
-    });
-  });
-</script>
+  </script>
 </body>
 </html>
