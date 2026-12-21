@@ -1,76 +1,320 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1d4ed8">
-  <title>Zero-PC — Live Website</title>
-  <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100dvh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1e3a8a 0%, var(--bg) 55%); color: var(--text);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
-    }
-    .wrap { max-width: 560px; width: 100%; }
-    .badge { display:inline-flex; align-items:center; gap:8px; background: rgba(56,189,248,.12); color: var(--accent);
-      border: 1px solid rgba(56,189,248,.35); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    h1 { font-size: clamp(32px, 7vw, 48px); margin: 18px 0 8px; line-height: 1.1; }
-    h1 span { color: var(--accent); }
-    p.lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 0 0 24px; }
-    .card { background: var(--card); border: 1px solid rgba(148,163,184,.18); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
-    .card h2 { margin: 0 0 8px; font-size: 15px; }
-    .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-    a.btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 14px; padding: 11px 16px; border-radius: 12px;
-      background: var(--accent); color: #082f49; }
-    a.btn.ghost { background: transparent; color: var(--text); border: 1px solid rgba(148,163,184,.35); }
-    .status { font-size: 12px; color: var(--muted); margin-top: 10px; }
-    footer { margin-top: 22px; font-size: 12px; color: var(--muted); text-align: center; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Pooja Notes — a personal blog about code, travel, and everyday thoughts.">
+<title>Pooja Notes — Personal Blog</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-alt: #161b22;
+    --card: #1c2330;
+    --text: #e6edf3;
+    --muted: #9aa7b4;
+    --accent: #7ee0c3;
+    --accent-2: #8ab4f8;
+    --border: #2b3442;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent-2); }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--accent);
+    color: #0d1117;
+    padding: 0.5rem 1rem;
+    border-radius: 0 0 8px 0;
+    font-weight: 600;
+    z-index: 100;
+  }
+  .skip-link:focus { left: 0; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(13, 17, 23, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: 0.2px;
+  }
+  .brand span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 1.25rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover,
+  .nav-links a:focus-visible { color: var(--text); }
+
+  /* Hero */
+  .hero {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 5rem 1.25rem 4rem;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    background: linear-gradient(120deg, var(--text), var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 2rem;
+    font-size: 1.05rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #0d1117;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.75rem 1.6rem;
+    border-radius: 999px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover, .btn:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(126, 224, 195, 0.25);
+  }
+
+  /* Posts */
+  .posts {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1rem 1.25rem 4rem;
+  }
+
+  .posts h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .card:hover, .card:focus-within {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+  }
+
+  .card .tag {
+    align-self: flex-start;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: rgba(126, 224, 195, 0.1);
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+  }
+
+  .card h3 {
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+  .card h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .card h3 a:hover, .card h3 a:focus-visible { color: var(--accent); }
+
+  .card p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    flex-grow: 1;
+  }
+
+  .card .meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-alt);
+  }
+  .footer-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .footer-inner nav ul {
+    display: flex;
+    gap: 1rem;
+    list-style: none;
+  }
+  .footer-inner a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .footer-inner a:hover, .footer-inner a:focus-visible { color: var(--accent); }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 520px) {
+    .nav-links { gap: 0.9rem; }
+    .hero { padding: 3.5rem 1.25rem 3rem; }
+    .footer-inner { flex-direction: column; text-align: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn, .card, .nav-links a { transition: none; }
+    .btn:hover, .card:hover { transform: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <span class="badge" id="healthBadge">● checking VM…</span>
-    <h1>Zero-<span>PC</span> Website</h1>
-    <p class="lead">This page is served straight from your GCP <code>e2-micro</code> orchestrator over Tailscale — built and deployed from your phone.</p>
+<a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="card">
-      <h2>⚡ Zero-PC Hub</h2>
-      <p>Chat with NVIDIA models, build your Android APK, and generate new websites from your phone.</p>
-      <div class="row">
-        <a class="btn" href="/">Open Hub</a>
-        <a class="btn ghost" href="https://github.com/KohirLyakajiNikhil/web-dashboard" target="_blank" rel="noopener">GitHub Repo</a>
-      </div>
+<header>
+  <nav class="nav" aria-label="Main navigation">
+    <a class="brand" href="#top">Pooja<span>Notes</span></a>
+    <ul class="nav-links">
+      <li><a href="#posts">Posts</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <span class="hero-badge">✍️ Personal Blog</span>
+    <h1>Notes, thoughts &amp; small discoveries</h1>
+    <p>Welcome to Pooja Notes — a quiet corner of the internet where I write about coding, travel, books, and the everyday things worth remembering.</p>
+    <a class="btn" href="#posts">Read the latest</a>
+  </section>
+
+  <section class="posts" id="posts" aria-labelledby="posts-heading">
+    <h2 id="posts-heading">Recent Posts</h2>
+    <div class="grid">
+      <article class="card">
+        <span class="tag">Tech</span>
+        <h3><a href="#">Why I Started Writing in Plain Text</a></h3>
+        <p>After years of fancy note-taking apps, I went back to a single folder of .txt files. Here's what changed — and why simplicity stuck.</p>
+        <span class="meta">Mar 12, 2025 · 5 min read</span>
+      </article>
+
+      <article class="card">
+        <span class="tag">Travel</span>
+        <h3><a href="#">A Slow Weekend in Hampi</a></h3>
+        <p>Stone temples, bicycle roads, and doing absolutely nothing on time. A short travel diary about unplanning a trip and liking it more.</p>
+        <span class="meta">Feb 28, 2025 · 7 min read</span>
+      </article>
+
+      <article class="card">
+        <span class="tag">Life</span>
+        <h3><a href="#">The One-Page Journal Habit</a></h3>
+        <p>One page a day, three sentences minimum. How a tiny constraint turned journaling from a chore into the best part of my morning.</p>
+        <span class="meta">Feb 10, 2025 · 4 min read</span>
+      </article>
     </div>
+  </section>
+</main>
 
-    <div class="card">
-      <h2>🌐 This website</h2>
-      <p>Edit or regenerate this page from the Hub's <b>Website</b> tab — deploys go live here instantly at <code>/site/</code>.</p>
-    </div>
-
-    <div class="status" id="status">Loading GitHub build status…</div>
-    <footer>Powered by GCP · Tailscale · GitHub Actions · NVIDIA Build</footer>
+<footer id="about">
+  <div class="footer-inner">
+    <p>© <span id="year">2025</span> Pooja Notes · Made with care, no trackers.</p>
+    <nav aria-label="Footer navigation">
+      <ul>
+        <li><a href="#top">Home</a></li>
+        <li><a href="#posts">Posts</a></li>
+        <li><a href="mailto:hello@poojanotes.example">Email</a></li>
+      </ul>
+    </nav>
   </div>
-  <script>
-    (async function(){
-      try {
-        const h = await fetch('/health');
-        const d = await h.json();
-        document.getElementById('healthBadge').textContent = '● VM online · ' + (d.ip || 'tailscale');
-      } catch (e) {
-        document.getElementById('healthBadge').textContent = '● VM unreachable';
-      }
-      try {
-        const s = await fetch('/api/github/status');
-        const d = await s.json();
-        const app = d.app;
-        document.getElementById('status').textContent =
-          'Android build: ' + (app ? (app.status + (app.conclusion ? ' / ' + app.conclusion : '')) : 'no runs yet') +
-          (d.release && d.release.tag_name ? ' · latest release: ' + d.release.tag_name : '');
-      } catch (e) {}
-    })();
-  </script>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
 </body>
 </html>
