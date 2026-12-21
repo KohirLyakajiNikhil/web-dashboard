@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -13,12 +16,16 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Deploy to VM via SSH
-        uses: appleboy/ssh-action@v1.0.0
+        uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
           script: |
-            cd ~/web-dashboard || git clone https://github.com/KohirLyakajiNikhil/web-dashboard.git ~/web-dashboard
-            cd ~/web-dashboard && git pull
-            sudo systemctl restart zero-pc-web 2>/dev/null || echo "web service not found, manual deploy needed"
+            if [ ! -d ~/web-dashboard/.git ]; then
+              git clone https://github.com/KohirLyakajiNikhil/web-dashboard.git ~/web-dashboard
+            fi
+            cd ~/web-dashboard
+            git fetch origin main
+            git reset --hard origin/main
+            echo "Website updated: $(git rev-parse --short HEAD)"

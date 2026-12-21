@@ -1,90 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zero-PC Dashboard</title>
-    <style>
-        body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
-        h1 { color: #2563eb; }
-        .card { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-top: 20px; }
-        .status { padding: 8px 16px; border-radius: 4px; color: white; font-weight: bold; display: inline-block; }
-        .online { background: #10b981; }
-        .offline { background: #ef4444; }
-        button { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; }
-        button:hover { background: #1d4ed8; }
-        pre { background: #f3f4f6; padding: 12px; border-radius: 6px; overflow-x: auto; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Zero-PC — Live Website</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e3a8a 0%, var(--bg) 55%); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .wrap { max-width: 560px; width: 100%; }
+    .badge { display:inline-flex; align-items:center; gap:8px; background: rgba(56,189,248,.12); color: var(--accent);
+      border: 1px solid rgba(56,189,248,.35); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    h1 { font-size: clamp(32px, 7vw, 48px); margin: 18px 0 8px; line-height: 1.1; }
+    h1 span { color: var(--accent); }
+    p.lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 0 0 24px; }
+    .card { background: var(--card); border: 1px solid rgba(148,163,184,.18); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 8px; font-size: 15px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    a.btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 14px; padding: 11px 16px; border-radius: 12px;
+      background: var(--accent); color: #082f49; }
+    a.btn.ghost { background: transparent; color: var(--text); border: 1px solid rgba(148,163,184,.35); }
+    .status { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    footer { margin-top: 22px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
 </head>
 <body>
-    <h1>🖥️ Zero-PC Dashboard</h1>
-    <p>Control your Android orchestrator VM from anywhere.</p>
+  <div class="wrap">
+    <span class="badge" id="healthBadge">● checking VM…</span>
+    <h1>Zero-<span>PC</span> Website</h1>
+    <p class="lead">This page is served straight from your GCP <code>e2-micro</code> orchestrator over Tailscale — built and deployed from your phone.</p>
 
     <div class="card">
-        <h3>VM Status</h3>
-        <span id="vmStatus" class="status offline">Checking...</span>
-        <p id="vmIp"></p>
+      <h2>⚡ Zero-PC Hub</h2>
+      <p>Chat with NVIDIA models, build your Android APK, and generate new websites from your phone.</p>
+      <div class="row">
+        <a class="btn" href="/">Open Hub</a>
+        <a class="btn ghost" href="https://github.com/KohirLyakajiNikhil/web-dashboard" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
     </div>
 
     <div class="card">
-        <h3>Trigger Android Build</h3>
-        <p>Click to trigger a GitHub Actions rebuild of the Android app.</p>
-        <button id="buildBtn">Build APK</button>
-        <div id="buildResult" style="margin-top: 12px;"></div>
+      <h2>🌐 This website</h2>
+      <p>Edit or regenerate this page from the Hub's <b>Website</b> tab — deploys go live here instantly at <code>/site/</code>.</p>
     </div>
 
-    <script>
-        const VM_IP = 'REPLACE_WITH_VM_TAILSCALE_IP';
-        const GITHUB_TOKEN = 'REPLACE_WITH_GITHUB_PAT';
-        const GITHUB_REPO = 'KohirLyakajiNikhil/target-android-app';
-
-        async function checkVM() {
-            try {
-                const res = await fetch(`http://${VM_IP}:8000/health`);
-                const data = await res.json();
-                document.getElementById('vmStatus').textContent = 'Online';
-                document.getElementById('vmStatus').className = 'status online';
-                document.getElementById('vmIp').textContent = `VM IP: ${VM_IP}`;
-            } catch (e) {
-                document.getElementById('vmStatus').textContent = 'Offline';
-                document.getElementById('vmStatus').className = 'status offline';
-                document.getElementById('vmIp').textContent = `Could not reach ${VM_IP}:8000`;
-            }
-        }
-
-        async function triggerBuild() {
-            const btn = document.getElementById('buildBtn');
-            const result = document.getElementById('buildResult');
-            btn.disabled = true;
-            btn.textContent = 'Building...';
-            try {
-                const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/build.yml/dispatches`, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${GITHUB_TOKEN}`,
-                        'Accept': 'application/vnd.github+json'
-                    },
-                    body: JSON.stringify({ ref: 'main' })
-                });
-                if (res.ok) {
-                    result.textContent = '✅ Build triggered! Check GitHub Actions tab.';
-                    result.style.color = '#10b981';
-                } else {
-                    result.textContent = `❌ Failed: ${res.status}`;
-                    result.style.color = '#ef4444';
-                }
-            } catch (e) {
-                result.textContent = `❌ Error: ${e.message}`;
-                result.style.color = '#ef4444';
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Build APK';
-            }
-        }
-
-        document.getElementById('buildBtn').addEventListener('click', triggerBuild);
-        checkVM();
-        setInterval(checkVM, 30000);
-    </script>
+    <div class="status" id="status">Loading GitHub build status…</div>
+    <footer>Powered by GCP · Tailscale · GitHub Actions · NVIDIA Build</footer>
+  </div>
+  <script>
+    (async function(){
+      try {
+        const h = await fetch('/health');
+        const d = await h.json();
+        document.getElementById('healthBadge').textContent = '● VM online · ' + (d.ip || 'tailscale');
+      } catch (e) {
+        document.getElementById('healthBadge').textContent = '● VM unreachable';
+      }
+      try {
+        const s = await fetch('/api/github/status');
+        const d = await s.json();
+        const app = d.app;
+        document.getElementById('status').textContent =
+          'Android build: ' + (app ? (app.status + (app.conclusion ? ' / ' + app.conclusion : '')) : 'no runs yet') +
+          (d.release && d.release.tag_name ? ' · latest release: ' + d.release.tag_name : '');
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
