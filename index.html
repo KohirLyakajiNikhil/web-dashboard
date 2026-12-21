@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zero-PC Dashboard</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+        h1 { color: #2563eb; }
+        .card { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-top: 20px; }
+        .status { padding: 8px 16px; border-radius: 4px; color: white; font-weight: bold; display: inline-block; }
+        .online { background: #10b981; }
+        .offline { background: #ef4444; }
+        button { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #1d4ed8; }
+        pre { background: #f3f4f6; padding: 12px; border-radius: 6px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🖥️ Zero-PC Dashboard</h1>
+    <p>Control your Android orchestrator VM from anywhere.</p>
+
+    <div class="card">
+        <h3>VM Status</h3>
+        <span id="vmStatus" class="status offline">Checking...</span>
+        <p id="vmIp"></p>
+    </div>
+
+    <div class="card">
+        <h3>Trigger Android Build</h3>
+        <p>Click to trigger a GitHub Actions rebuild of the Android app.</p>
+        <button id="buildBtn">Build APK</button>
+        <div id="buildResult" style="margin-top: 12px;"></div>
+    </div>
+
+    <script>
+        const VM_IP = 'REPLACE_WITH_VM_TAILSCALE_IP';
+        const GITHUB_TOKEN = 'REPLACE_WITH_GITHUB_PAT';
+        const GITHUB_REPO = 'KohirLyakajiNikhil/target-android-app';
+
+        async function checkVM() {
+            try {
+                const res = await fetch(`http://${VM_IP}:8000/health`);
+                const data = await res.json();
+                document.getElementById('vmStatus').textContent = 'Online';
+                document.getElementById('vmStatus').className = 'status online';
+                document.getElementById('vmIp').textContent = `VM IP: ${VM_IP}`;
+            } catch (e) {
+                document.getElementById('vmStatus').textContent = 'Offline';
+                document.getElementById('vmStatus').className = 'status offline';
+                document.getElementById('vmIp').textContent = `Could not reach ${VM_IP}:8000`;
+            }
+        }
+
+        async function triggerBuild() {
+            const btn = document.getElementById('buildBtn');
+            const result = document.getElementById('buildResult');
+            btn.disabled = true;
+            btn.textContent = 'Building...';
+            try {
+                const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/build.yml/dispatches`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${GITHUB_TOKEN}`,
+                        'Accept': 'application/vnd.github+json'
+                    },
+                    body: JSON.stringify({ ref: 'main' })
+                });
+                if (res.ok) {
+                    result.textContent = '✅ Build triggered! Check GitHub Actions tab.';
+                    result.style.color = '#10b981';
+                } else {
+                    result.textContent = `❌ Failed: ${res.status}`;
+                    result.style.color = '#ef4444';
+                }
+            } catch (e) {
+                result.textContent = `❌ Error: ${e.message}`;
+                result.style.color = '#ef4444';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Build APK';
+            }
+        }
+
+        document.getElementById('buildBtn').addEventListener('click', triggerBuild);
+        checkVM();
+        setInterval(checkVM, 30000);
+    </script>
+</body>
+</html>
